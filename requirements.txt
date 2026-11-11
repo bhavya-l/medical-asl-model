@@ -1,0 +1,2 @@
+# NumPy loads the processed clips and runs both examples. Use Python 3.10–3.12 with this version.
+numpy==1.26.4

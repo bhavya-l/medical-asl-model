@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "prediction_score_axis": "label_id ascending, 0..19",
+  "labels": [
+    {
+      "label_id": 0,
+      "gloss": "ACCIDENT",
+      "asl_lex_code": "B_02_059"
+    },
+    {
+      "label_id": 1,
+      "gloss": "BLEED",
+      "asl_lex_code": "J_03_075"
+    },
+    {
+      "label_id": 2,
+      "gloss": "BLOOD",
+      "asl_lex_code": "C_01_087"
+    },
+    {
+      "label_id": 3,
+      "gloss": "BREATHE",
+      "asl_lex_code": "D_03_051"
+    },
+    {
+      "label_id": 4,
+      "gloss": "BURN",
+      "asl_lex_code": "J_02_037"
+    },
+    {
+      "label_id": 5,
+      "gloss": "CHOKE",
+      "asl_lex_code": "G_01_079"
+    },
+    {
+      "label_id": 6,
+      "gloss": "COUGH",
+      "asl_lex_code": "C_02_071"
+    },
+    {
+      "label_id": 7,
+      "gloss": "CUT",
+      "asl_lex_code": "E_02_046"
+    },
+    {
+      "label_id": 8,
+      "gloss": "DIZZY",
+      "asl_lex_code": "H_02_102"
+    },
+    {
+      "label_id": 9,
+      "gloss": "HEADACHE",
+      "asl_lex_code": "B_01_027"
+    },
+    {
+      "label_id": 10,
+      "gloss": "HELP",
+      "asl_lex_code": "D_01_042"
+    },
+    {
+      "label_id": 11,
+      "gloss": "HOSPITAL1",
+      "asl_lex_code": "B_02_026"
+    },
+    {
+      "label_id": 12,
+      "gloss": "MEDICINE",
+      "asl_lex_code": "C_03_040"
+    },
+    {
+      "label_id": 13,
+      "gloss": "NOSEBLEED",
+      "asl_lex_code": "K_01_092"
+    },
+    {
+      "label_id": 14,
+      "gloss": "PAIN",
+      "asl_lex_code": "C_03_033"
+    },
+    {
+      "label_id": 15,
+      "gloss": "SICK",
+      "asl_lex_code": "B_01_072"
+    },
+    {
+      "label_id": 16,
+      "gloss": "STOMACH",
+      "asl_lex_code": "C_03_054"
+    },
+    {
+      "label_id": 17,
+      "gloss": "VOMIT",
+      "asl_lex_code": "D_02_072"
+    },
+    {
+      "label_id": 18,
+      "gloss": "DOCTOR1",
+      "asl_lex_code": "A_03_020"
+    },
+    {
+      "label_id": 19,
+      "gloss": "NURSE",
+      "asl_lex_code": "C_03_065"
+    }
+  ]
+}
