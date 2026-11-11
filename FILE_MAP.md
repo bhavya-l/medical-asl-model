@@ -4,7 +4,7 @@
 Medical_ASL_Team_Starter/
 ├── README.md                  How to set up Python, run the examples, and read the data.
 ├── FILE_MAP.md                Explains the files included in this ZIP.
-├── requirements.txt           The NumPy version used to load clips and run the examples.
+├── requirements.txt           Dependencies for loading, training, and evaluation.
 ├── asl_starter/
 │   ├── __init__.py             Marks this folder as a Python package.
 │   ├── common.py               Shared helpers for reading files and checking their hashes.
@@ -16,6 +16,15 @@ Medical_ASL_Team_Starter/
 ├── dataset/
 │   ├── index.json              Connects each clip to its label, split, signer ID, and file.
 │   └── inputs/*.npz            60 processed clips. Each stores coordinates, masks, and frame times.
+├── baseline/
+│   └── train_svm.py           Trains and saves a scaled SVM with a training-only report.
+├── evaluations/
+│   ├── README.md              Shared prediction format, metrics, and commands.
+│   ├── __init__.py            Marks the evaluation package.
+│   ├── metrics.py             Validates predictions, scores them, and writes tables.
+│   ├── evaluate.py            Command to evaluate one model/condition's predictions.
+│   ├── compare.py             Combines compatible evaluation runs for plotting.
+│   └── test_evaluation.py     Known-answer and validation tests.
 └── examples/
     ├── temporal_batch.py      Helmut's example. Pads clips and shows the Conv1D input shape.
     └── svm_summary.py         Bhavya's example. Builds a matrix with 2,548 features per clip.
