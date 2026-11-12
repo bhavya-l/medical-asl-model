@@ -33,6 +33,46 @@ In Colab, upload and extract the ZIP in your session. Use `%cd` to enter the
 extracted folder, then put `!` before your example command in a cell. The
 examples can use the NumPy already installed in the runtime.
 
+## Train Bhavya's first SVM
+
+Keep `examples/svm_summary.py` as an input check. The separate training script
+uses those same features to fit a scaler and SVM, then saves them together.
+From the project folder, using the local Python 3.11 environment:
+
+```text
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python baseline/train_svm.py
+```
+
+The script creates these files in `outputs/svm/` (rerunning replaces them):
+
+- `model.joblib`: the fitted scaler and SVM pipeline.
+- `training_predictions.csv`: correct and predicted signs for each training clip.
+- `training_report.json`: training accuracy, settings, label order, and library versions.
+
+This first run trains on all supplied training clips. Its accuracy is a
+**training-only setup check**, not an estimate of performance on unseen clips.
+Use Nikola's agreed full-data splits for later evaluation and keep test data
+reserved for final evaluation. No validation or test clips are supplied here.
+
+To reuse your saved model with a feature matrix produced by `svm_batch()`:
+
+```python
+import joblib
+
+model = joblib.load("outputs/svm/model.joblib")
+predicted_label_ids = model.predict(X)
+```
+
+## Shared evaluation
+
+The `evaluations/` folder scores prediction CSVs from either the SVM or TCN,
+producing accuracy, macro-F1, confusion matrices, and error tables. It can also
+combine compatible runs into comparison tables for Nikola. Training checks are
+explicitly labeled; unseen-data evaluation requires the team's agreed splits.
+See [the evaluation guide](evaluations/README.md) for commands and the shared
+prediction format.
+
 ## Follow one clip through the files
 
 Take the first NOSEBLEED clip in the sample. It has label ID **13** and **38
