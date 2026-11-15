@@ -64,6 +64,36 @@ model = joblib.load("outputs/svm/model.joblib")
 predicted_label_ids = model.predict(X)
 ```
 
+## Train TCN
+
+The temporal convolutional network reads the same padded batches as
+`examples/temporal_batch.py`. It needs PyTorch in addition to `requirements.txt`:
+
+```text
+.venv/bin/python -m pip install -r requirements-temporal.txt
+.venv/bin/python examples/train_temporal.py --mode overfit
+.venv/bin/python examples/train_temporal.py --mode holdout --landmarks hands
+```
+
+`--mode overfit` trains and scores on all 60 clips, so a working pipeline should
+reach about 100%. `--mode holdout` keeps one clip per sign aside. Neither number
+measures real performance; both are setup checks until Nikola's splits exist.
+`--landmarks` takes `hands`, `hands_body`, or `hands_body_face`, matching the
+evaluator's `--feature-set` names. For a given `--seed`, the held-out clips are
+the same across feature sets.
+
+Each run saves a checkpoint to `outputs/tcn/checkpoints/` with its settings,
+label order, and the clip IDs it trained on. To export predictions for the
+shared evaluator:
+
+```text
+.venv/bin/python examples/predict_temporal.py outputs/tcn/checkpoints/tcn_holdout_hands_s0.pt --only all
+```
+
+This writes `outputs/tcn/predictions/<checkpoint>_all.csv` with `sample_id`,
+`true_label_id`, `predicted_label_id`, and the 20 class scores, plus a
+`.settings.json` file to pass to `evaluations/evaluate.py --settings`.
+
 ## Shared evaluation
 
 The `evaluations/` folder scores prediction CSVs from either the SVM or TCN,
