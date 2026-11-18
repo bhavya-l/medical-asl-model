@@ -5,7 +5,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from asl_starter.common import read_csv, read_json, write_csv
+from asl_pipeline.common import read_csv, read_json, write_csv
 from evaluations.metrics import compare_summaries
 
 
