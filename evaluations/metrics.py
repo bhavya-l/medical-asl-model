@@ -1,17 +1,17 @@
-"""Score clip predictions using the project's fixed 20-sign vocabulary."""
+"""Score clip predictions using the study's vocabulary."""
 import hashlib
 import json
 from pathlib import Path
 
 from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_fscore_support
 
-from asl_starter.common import write_csv, write_json
-from asl_starter.config import LABELS
+from asl_pipeline.common import write_csv, write_json
+from asl_pipeline.vocabulary import LABELS, validate_label_order
 
 LABEL_IDS = list(range(len(LABELS)))
 SIGN_NAMES = [name for name, _ in LABELS]
 PREDICTION_FIELDS = ["sample_id", "true_label_id", "predicted_label_id"]
-MACRO_POLICY = "all_20_labels; undefined precision/recall/F1 = 0"
+MACRO_POLICY = f"all_{len(LABELS)}_labels; undefined precision/recall/F1 = 0"
 
 
 def validate_predictions(rows, index, split):
@@ -22,6 +22,11 @@ def validate_predictions(rows, index, split):
     """
     rows = list(rows)
     samples = index["samples"]
+    validate_label_order(index)
+    for sample in samples:
+        label = sample["label_id"]
+        if label not in LABEL_IDS or (sample["gloss"], sample["asl_lex_code"]) != LABELS[label]:
+            raise ValueError("Dataset index label differs from its mapping")
     if len({r["sample_id"] for r in samples}) != len(samples):
         raise ValueError("Dataset index has duplicate sample IDs.")
     expected = {r["sample_id"]: r for r in samples if r["split"] == split}
@@ -49,7 +54,7 @@ def validate_predictions(rows, index, split):
             except (TypeError, ValueError):
                 raise ValueError(f"{key} must be an integer label ID for {sid}.") from None
             if value not in LABEL_IDS:
-                raise ValueError(f"{key} must be in 0..19 for {sid}.")
+                raise ValueError(f"{key} must be in 0..{len(LABELS) - 1} for {sid}.")
             parsed[key] = value
         if parsed["true_label_id"] != expected[sid]["label_id"]:
             raise ValueError(f"Correct label disagrees with index for {sid}.")

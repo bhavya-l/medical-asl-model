@@ -1,6 +1,5 @@
 {
-  "schema_version": "1.0.0",
-  "prediction_score_axis": "label_id ascending, 0..19",
+  "prediction_score_axis": "label_id ascending, 0..49",
   "labels": [
     {
       "label_id": 0,
@@ -101,6 +100,156 @@
       "label_id": 19,
       "gloss": "NURSE",
       "asl_lex_code": "C_03_065"
+    },
+    {
+      "label_id": 20,
+      "gloss": "HEADCOLD",
+      "asl_lex_code": "J_02_025"
+    },
+    {
+      "label_id": 21,
+      "gloss": "SWALLOW",
+      "asl_lex_code": "B_02_019"
+    },
+    {
+      "label_id": 22,
+      "gloss": "THIRSTY",
+      "asl_lex_code": "C_03_071"
+    },
+    {
+      "label_id": 23,
+      "gloss": "TIRED",
+      "asl_lex_code": "D_02_050"
+    },
+    {
+      "label_id": 24,
+      "gloss": "ARM1",
+      "asl_lex_code": "C_03_043"
+    },
+    {
+      "label_id": 25,
+      "gloss": "BACK",
+      "asl_lex_code": "D_03_029"
+    },
+    {
+      "label_id": 26,
+      "gloss": "BANDAGE",
+      "asl_lex_code": "F_03_020"
+    },
+    {
+      "label_id": 27,
+      "gloss": "EAR",
+      "asl_lex_code": "D_02_071"
+    },
+    {
+      "label_id": 28,
+      "gloss": "EYES",
+      "asl_lex_code": "C_01_062"
+    },
+    {
+      "label_id": 29,
+      "gloss": "HANDS",
+      "asl_lex_code": "G_01_065"
+    },
+    {
+      "label_id": 30,
+      "gloss": "HEAD",
+      "asl_lex_code": "E_03_044"
+    },
+    {
+      "label_id": 31,
+      "gloss": "HEART",
+      "asl_lex_code": "B_03_066"
+    },
+    {
+      "label_id": 32,
+      "gloss": "MOUTH",
+      "asl_lex_code": "C_02_087"
+    },
+    {
+      "label_id": 33,
+      "gloss": "NECK",
+      "asl_lex_code": "F_02_081"
+    },
+    {
+      "label_id": 34,
+      "gloss": "WHEELCHAIR",
+      "asl_lex_code": "G_01_046"
+    },
+    {
+      "label_id": 35,
+      "gloss": "AGAIN",
+      "asl_lex_code": "J_02_013"
+    },
+    {
+      "label_id": 36,
+      "gloss": "INTERPRETER",
+      "asl_lex_code": "D_02_066"
+    },
+    {
+      "label_id": 37,
+      "gloss": "NEED",
+      "asl_lex_code": "C_02_034"
+    },
+    {
+      "label_id": 38,
+      "gloss": "NO",
+      "asl_lex_code": "C_03_041"
+    },
+    {
+      "label_id": 39,
+      "gloss": "NOTUNDERSTAND",
+      "asl_lex_code": "G_01_049"
+    },
+    {
+      "label_id": 40,
+      "gloss": "PLEASE",
+      "asl_lex_code": "B_02_007"
+    },
+    {
+      "label_id": 41,
+      "gloss": "SLOW",
+      "asl_lex_code": "B_02_041"
+    },
+    {
+      "label_id": 42,
+      "gloss": "STOP",
+      "asl_lex_code": "D_01_010"
+    },
+    {
+      "label_id": 43,
+      "gloss": "THANKYOU",
+      "asl_lex_code": "H_02_053"
+    },
+    {
+      "label_id": 44,
+      "gloss": "UNDERSTAND",
+      "asl_lex_code": "C_01_006"
+    },
+    {
+      "label_id": 45,
+      "gloss": "WAIT",
+      "asl_lex_code": "B_02_016"
+    },
+    {
+      "label_id": 46,
+      "gloss": "WATER",
+      "asl_lex_code": "A_02_031"
+    },
+    {
+      "label_id": 47,
+      "gloss": "WHERE",
+      "asl_lex_code": "B_02_035"
+    },
+    {
+      "label_id": 48,
+      "gloss": "WRITE",
+      "asl_lex_code": "D_01_051"
+    },
+    {
+      "label_id": 49,
+      "gloss": "YES",
+      "asl_lex_code": "G_03_074"
     }
   ]
 }

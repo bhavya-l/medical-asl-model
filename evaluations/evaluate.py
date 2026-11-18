@@ -6,7 +6,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from asl_starter.common import ROOT, digest, read_csv, read_json
+from asl_pipeline.common import ROOT, read_csv, read_json
+from asl_pipeline.vocabulary import LABELS
 from evaluations.metrics import save_evaluation, validate_predictions
 
 
@@ -27,11 +28,15 @@ def main():
     if args.split == "train" and not args.allow_training_check:
         parser.error("Training predictions are not held-out evaluation. Pass --allow-training-check for a setup check.")
     try:
-        rows = validate_predictions(read_csv(args.predictions), read_json(args.index), args.split)
+        index = read_json(args.index)
+        settings = read_json(args.settings) if args.settings else {}
+        if not isinstance(settings, dict):
+            raise ValueError("Evaluation settings must be a JSON object.")
+        if "label_order" in settings and settings["label_order"] != [gloss for gloss, _ in LABELS]:
+            raise ValueError("Settings label_order disagrees with config/labels.json.")
+        rows = validate_predictions(read_csv(args.predictions), index, args.split)
         metadata = {key: getattr(args, key) for key in ["run_id", "model", "feature_set", "training_condition", "evaluation_condition", "split"]}
-        metadata.update({"dataset_index_sha256": digest(args.index),
-                         "prediction_file_sha256": digest(args.predictions),
-                         "settings": read_json(args.settings) if args.settings else {}})
+        metadata.update({"dataset_index": str(args.index), "settings": settings})
         summary = save_evaluation(rows, args.output, metadata)
     except (ValueError, KeyError, OSError) as exc:
         parser.error(str(exc))

@@ -8,15 +8,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import joblib
 import numpy as np
-import sklearn
 from sklearn.metrics import accuracy_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-from asl_starter.common import ROOT, digest, write_csv, write_json
-from asl_starter.config import LABELS, SCHEMA_VERSION
-from asl_starter.loader import StarterDataset, svm_batch
+from asl_pipeline.common import ROOT, write_csv, write_json
+from asl_pipeline.loader import LandmarkDataset, svm_batch
 
 
 def main():
@@ -26,7 +24,8 @@ def main():
     args = parser.parse_args()
 
     # 1. Reuse the same feature extraction as svm_summary.py.
-    dataset = StarterDataset(args.data, split="train")
+    dataset = LandmarkDataset(args.data, split="train")
+    labels = dataset.labels
     if not len(dataset):
         parser.error("The dataset contains no training clips.")
     X, y = svm_batch(dataset[i] for i in range(len(dataset)))
@@ -54,8 +53,8 @@ def main():
         {"sample_id": row["sample_id"], "signer_id": row["signer_id"],
          "split": "train", "true_label_id": int(actual),
          "predicted_label_id": int(predicted),
-         "true_sign": LABELS[int(actual)][0],
-         "predicted_sign": LABELS[int(predicted)][0]}
+         "true_sign": labels[int(actual)][0],
+         "predicted_sign": labels[int(predicted)][0]}
         for row, actual, predicted in zip(dataset.rows, y, predictions)
     ])
     report = {
@@ -68,11 +67,8 @@ def main():
         "model": {"kernel": "rbf", "C": 1.0, "gamma": "scale"},
         "scaler": "StandardScaler fitted on training features only",
         "feature_summary": "4 time bins x 91 landmarks x 7 statistics",
-        "schema_version": SCHEMA_VERSION,
-        "label_order": [label[0] for label in LABELS],
-        "dataset_index_sha256": digest(args.data / "index.json"),
-        "versions": {"numpy": np.__version__, "scikit_learn": sklearn.__version__,
-                     "joblib": joblib.__version__},
+        "label_order": [label[0] for label in labels],
+        "dataset": str(args.data),
     }
     write_json(args.output / "training_report.json", report)
     print(json.dumps({"X_shape": list(X.shape), "y_shape": list(y.shape),

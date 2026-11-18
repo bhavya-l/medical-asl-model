@@ -1,4 +1,20 @@
 .DS_Store
-.venv/
+/.venv/
 __pycache__/
-outputs/
+/outputs/
+/cache/
+/runtime/
+/tmp/
+
+*.mp4
+*.npz
+*.pt
+*.joblib
+*.tmp
+*.partial
+
+# Bundle the study index and landmark files.
+/dataset/**
+!/dataset/index.json
+!/dataset/inputs/
+!/dataset/inputs/*.npz

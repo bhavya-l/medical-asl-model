@@ -1,7 +1,13 @@
-# NumPy loads the processed clips and runs both examples. Use Python 3.10–3.12 with this version.
+# Training and evaluation
 numpy==1.26.4
-# Feature scaling, SVM training, and saving the fitted pipeline.
 scikit-learn==1.5.2
 joblib==1.4.2
-# TCN training
 torch>=2.2
+
+# Landmark extraction
+mediapipe==0.10.21
+opencv-contrib-python==4.11.0.86
+jax==0.4.35
+jaxlib==0.4.35
+scipy==1.14.1
+protobuf==4.25.8
