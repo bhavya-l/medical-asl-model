@@ -57,4 +57,13 @@ python evaluations/evaluate.py --predictions outputs/tcn/val_predictions.csv --s
 
 See the [evaluation guide](evaluations/README.md) for held-out SVM predictions, scoring, and model comparisons. Source videos, regenerated exports, and model outputs are kept in the ignored `cache/` and `outputs/` directories.
 
-For the three-seed TCN comparison, train three times with `--landmarks hands_body_face --epochs 150`, using `--seed 0`, `--seed 1`, and `--seed 2`. Use a separate checkpoint file and evaluation directory for each run.
+### Compare TCN training with and without group dropout
+
+These commands use the same regular layer dropout. The second run also has a 20% chance to hide one available hand or the face for a whole training clip. Masking is skipped if it would leave the model with no usable landmark groups. Use `--group-dropout-groups` to choose which groups can be hidden, including `body` for the body landmarks.
+
+~~~text
+python tcn/train_temporal.py --dropout 0.2 --group-dropout 0 --epochs 150 --seed 0 --save outputs/tcn/baseline-s0.pt
+python tcn/train_temporal.py --dropout 0.2 --group-dropout 0.2 --epochs 150 --seed 0 --save outputs/tcn/group-dropout-s0.pt
+~~~
+
+Repeat both commands with seeds `1` and `2`, using separate checkpoint and evaluation paths. Keep the same feature preset and other training settings in both runs. Use validation to choose the group-dropout probability, then compare accuracy and macro-F1 on the same official test clips. Score both models with the original landmarks and with the left hand, right hand, or face hidden in turn. Follow the masking procedure in the [evaluation guide](evaluations/README.md).

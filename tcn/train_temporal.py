@@ -1,4 +1,5 @@
 """Train the Temporal CNN on the official training split and score validation."""
+from functools import partial
 from pathlib import Path
 import argparse
 import json
@@ -9,12 +10,37 @@ import torch
 from torch import nn
 
 from asl_pipeline.common import ROOT
+from asl_pipeline.config import GROUPS
 from asl_pipeline.loader import LandmarkDataset, temporal_batch, temporal_channels
 from asl_pipeline.temporal_model import PRESETS, TemporalCNN, channel_indices, save_checkpoint
 
 
-def make_batch(examples, channels):
+def drop_landmark_groups(batch, probability, active_groups, eligible_groups, rng):
+    """Hide at most one available group per clip in a newly built training batch."""
+    if probability == 0:
+        return
+    inputs = batch["inputs"]
+    observed = inputs["group_mask"].any(axis=1)
+    for clip in np.flatnonzero(rng.random(len(observed)) < probability):
+        if np.count_nonzero(observed[clip, active_groups]) < 2:
+            continue
+        candidates = [group for group in eligible_groups if observed[clip, group]]
+        if not candidates:
+            continue
+        group = rng.choice(candidates)
+        _, start, end = GROUPS[group]
+        inputs["x"][clip, :, start:end] = 0
+        inputs["landmark_mask"][clip, :, start:end] = False
+        inputs["group_mask"][clip, :, group] = False
+        inputs["usable_frame_mask"][clip] = (
+            inputs["frame_mask"][clip] & inputs["landmark_mask"][clip].any(axis=1)
+        )
+
+
+def make_batch(examples, channels, augment=None):
     batch = temporal_batch(examples)
+    if augment is not None:
+        augment(batch)
     x = temporal_channels(batch)[:, channels, :]
     return (torch.from_numpy(x), torch.from_numpy(batch["inputs"]["frame_mask"]),
             torch.from_numpy(batch["targets"]))
@@ -41,13 +67,31 @@ def main():
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--width", type=int, default=128)
     p.add_argument("--dropout", type=float, default=0.2)
+    p.add_argument("--group-dropout", type=float, default=0.0,
+                   help="Training probability of hiding one landmark group per clip (default: 0)")
+    group_names = [name for name, _, _ in GROUPS]
+    p.add_argument("--group-dropout-groups", nargs="+", choices=group_names,
+                   default=["left_hand", "right_hand", "face"],
+                   help="Groups eligible for masking (default: left_hand right_hand face)")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--depth", type=int, default=3)
     p.add_argument("--kernel", type=int, default=5)
-    p.add_argument("--save", type=Path, help="Checkpoint path (default: outputs/tcn/checkpoints/tcn_<landmarks>_s<seed>.pt)")
+    p.add_argument("--save", type=Path, help="Checkpoint file (default: under outputs/tcn/checkpoints/)")
     args = p.parse_args()
     if args.epochs < 1 or args.batch_size < 1:
         p.error("--epochs and --batch-size must be positive")
+    if not 0 <= args.group_dropout <= 1:
+        p.error("--group-dropout must be between 0 and 1")
+    active_groups = [i for i, name in enumerate(group_names) if name in PRESETS[args.landmarks]]
+    eligible_groups = [i for i in active_groups if group_names[i] in args.group_dropout_groups]
+
+    augment = None
+    if args.group_dropout:
+        if not eligible_groups:
+            p.error("--group-dropout-groups must include a group in the selected landmark preset")
+        dropout_seed = np.random.SeedSequence(args.seed).spawn(1)[0]
+        augment = partial(drop_landmark_groups, probability=args.group_dropout, active_groups=active_groups,
+                          eligible_groups=eligible_groups, rng=np.random.default_rng(dropout_seed))
 
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
@@ -70,7 +114,7 @@ def main():
         order = rng.permutation(len(train))  # index order is sorted by label, so shuffle
         total = 0.0
         for i in range(0, len(order), args.batch_size):
-            x, m, y = make_batch([train[k] for k in order[i:i + args.batch_size]], channels)
+            x, m, y = make_batch([train[k] for k in order[i:i + args.batch_size]], channels, augment=augment)
             loss = loss_fn(model(x, m), y)
             opt.zero_grad()
             loss.backward()
@@ -90,9 +134,11 @@ def main():
         "eval_accuracy": round(val_acc, 3), "chance": round(1 / len(labels), 3),
         "eval_predictions": [{"true": labels[e.label][0], "pred": labels[q][0]} for e, q in zip(val, preds)]
     }))
-    save = args.save or ROOT / "outputs" / "tcn" / "checkpoints" / f"tcn_{args.landmarks}_s{args.seed}.pt"
+    suffix = "_group_dropout" if args.group_dropout else ""
+    save = args.save or ROOT / "outputs" / "tcn" / "checkpoints" / f"tcn_{args.landmarks}{suffix}_s{args.seed}.pt"
     save_checkpoint(save, model, args.landmarks, hparams, extra={
         "seed": args.seed, "epochs": args.epochs, "lr": args.lr,
+        "group_dropout": args.group_dropout, "group_dropout_groups": [group_names[i] for i in eligible_groups],
         "batch_size": args.batch_size, "train_ids": [e.metadata["sample_id"] for e in train],
         "eval_ids": [e.metadata["sample_id"] for e in val], "eval_accuracy": val_acc})
     print(json.dumps({"checkpoint": str(save)}))
