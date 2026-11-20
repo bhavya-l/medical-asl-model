@@ -11,4 +11,5 @@
 | [baseline/](baseline/) | SVM training and clip feature summaries. |
 | [tcn/](tcn/) | TCN training, prediction, and frame batching. |
 | [evaluations/](evaluations/) | Prediction format, model scoring, and comparisons. |
+| [runs/](runs/) | Comparison scripts, trained models, run settings, logs, scores, and plots. |
 | `cache/`, `outputs/` | Local source videos, dataset exports, and model outputs. |

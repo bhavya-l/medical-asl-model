@@ -42,11 +42,34 @@ If the official split CSVs and videos are already in the cache, run `python run.
 
 ## Train and evaluate
 
-We train on `train`, use `val` to choose model settings, and reserve `test` for the final evaluation. We score both models on the same test clips with the original landmarks, then hide the left hand, right hand, or face one group at a time to measure the effect of missing inputs. We report accuracy and macro-F1, which gives each sign equal weight. Per-sign scores and confusion matrices show which signs the models mix up.
+We train on `train`, use `val` to check model settings, and score `test` after the settings are fixed. We score the SVM and both TCN settings on the same test clips with the original landmarks, then hide the left hand, right hand, or face one group at a time. We report accuracy and macro-F1, which gives each sign equal weight. Per-sign scores and confusion matrices show which signs the models mix up.
 
-With the original landmarks, test macro-F1 was 29.4% for the SVM and averaged 73.1% for the TCN across three seeds. Hiding the face produced the largest drop for both models, to 0.1% and 7.7% respectively. That drop gives us a reason to test whether hiding landmark groups during training can make the model more robust.
+### Official test results
 
-The commands below use the bundled dataset by default.
+The comparison used 608 held-out clips. TCN scores are means across three matched seeds. The last column shows the effect of adding group dropout in percentage points.
+
+| Input | Metric | SVM | TCN baseline | TCN + group dropout | TCN change (pp) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Original landmarks | Accuracy | 29.44% | 74.84% | 73.14% | -1.70 |
+| Original landmarks | Macro-F1 | 29.38% | 74.44% | 73.01% | -1.42 |
+| Left hand hidden | Accuracy | 14.47% | 32.57% | 58.66% | +26.10 |
+| Left hand hidden | Macro-F1 | 11.30% | 30.29% | 60.93% | +30.64 |
+| Right hand hidden | Accuracy | 12.17% | 17.16% | 44.41% | +27.25 |
+| Right hand hidden | Macro-F1 | 10.30% | 16.19% | 43.39% | +27.20 |
+| Face hidden | Accuracy | 2.80% | 12.12% | 73.52% | +61.40 |
+| Face hidden | Macro-F1 | 0.11% | 6.65% | 73.28% | +66.63 |
+
+Group dropout improved both metrics under all three masks for every seed. When both models were tested without deliberately hiding landmarks, group dropout reduced both scores.
+
+The [run report](runs/RESULTS.md) links to the logs, validation scores, and reproduction commands. See the [test performance plot](runs/plots/test-performance.png), [masking drops plot](runs/plots/test-robustness.png), and [per-seed test scores](runs/evaluation/test/per-seed.csv).
+
+All seven trained models are bundled in [runs/models/](runs/models/). This command uses a saved TCN to predict the validation split.
+
+~~~text
+python tcn/predict_temporal.py runs/models/tcn-group-dropout-s0.pt --split val --out outputs/tcn/bundled_val_predictions.csv
+~~~
+
+To train new models, use the commands below with the bundled dataset.
 
 ~~~text
 python baseline/train_svm.py
@@ -55,7 +78,7 @@ python tcn/predict_temporal.py outputs/tcn/model.pt --split val --out outputs/tc
 python evaluations/evaluate.py --predictions outputs/tcn/val_predictions.csv --split val --run-id tcn_val --model tcn --feature-set hands_body_face --training-condition plain --evaluation-condition clean --settings outputs/tcn/val_predictions.settings.json --output outputs/evaluations/tcn_val
 ~~~
 
-See the [evaluation guide](evaluations/README.md) for held-out SVM predictions, scoring, and model comparisons. Source videos, regenerated exports, and model outputs are kept in the ignored `cache/` and `outputs/` directories.
+See the [evaluation guide](evaluations/README.md) for held-out SVM predictions, scoring, and model comparisons. The project uses the ignored `cache/` and `outputs/` directories for source videos, regenerated datasets, and the quick-start outputs above.
 
 ### Compare TCN training with and without group dropout
 
@@ -66,4 +89,4 @@ python tcn/train_temporal.py --dropout 0.2 --group-dropout 0 --epochs 150 --seed
 python tcn/train_temporal.py --dropout 0.2 --group-dropout 0.2 --epochs 150 --seed 0 --save outputs/tcn/group-dropout-s0.pt
 ~~~
 
-Repeat both commands with seeds `1` and `2`, using separate checkpoint and evaluation paths. Keep the same feature preset and other training settings in both runs. Use validation to choose the group-dropout probability, then compare accuracy and macro-F1 on the same official test clips. Score both models with the original landmarks and with the left hand, right hand, or face hidden in turn. Follow the masking procedure in the [evaluation guide](evaluations/README.md).
+Repeat both commands with seeds `1` and `2`, using separate checkpoint paths. The comparison used the same feature preset and training settings for both versions, with the group-dropout probability fixed at `0.2` for the second. Score validation before testing the final checkpoints. Use the same official test clips and masking conditions for both versions. See the [evaluation guide](evaluations/README.md) and the commands in the [run report](runs/RESULTS.md).

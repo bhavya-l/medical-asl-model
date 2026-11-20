@@ -1,0 +1,93 @@
+{
+  "dataset": "dataset/index.json",
+  "clip_counts": {
+    "train": 739,
+    "val": 190,
+    "test": 608
+  },
+  "signer_counts": {
+    "train": 34,
+    "val": 5,
+    "test": 11
+  },
+  "settings": {
+    "svm": {
+      "kernel": "rbf",
+      "C": 1.0,
+      "gamma": "scale",
+      "scaler": "StandardScaler",
+      "random_seed": null,
+      "note": "SVC does not use randomized probability fitting"
+    },
+    "tcn": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "trainer_args": [
+        "--data",
+        "dataset",
+        "--landmarks",
+        "hands_body_face",
+        "--epochs",
+        "150",
+        "--batch-size",
+        "8",
+        "--lr",
+        "0.001",
+        "--width",
+        "128",
+        "--depth",
+        "3",
+        "--kernel",
+        "5",
+        "--dropout",
+        "0.2",
+        "--group-dropout-groups",
+        "left_hand",
+        "right_hand",
+        "face"
+      ],
+      "optimizer": "AdamW",
+      "weight_decay": 0.0001,
+      "group_dropout_probability": {
+        "tcn-baseline": 0.0,
+        "tcn-group-dropout": 0.2
+      },
+      "checkpoint": "final epoch for every seed"
+    }
+  },
+  "evaluation": {
+    "conditions": [
+      "clean",
+      "masked_left_hand",
+      "masked_right_hand",
+      "masked_face"
+    ],
+    "metrics": [
+      "accuracy",
+      "macro_f1"
+    ],
+    "label_count": 50,
+    "split_order": [
+      "val",
+      "test"
+    ],
+    "masking": "Hide one whole group after shoulder normalization. Apply identical masks to all fitted models."
+  },
+  "environment": {
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "versions": {
+      "numpy": "1.26.4",
+      "scikit-learn": "1.5.2",
+      "joblib": "1.4.2",
+      "torch": "2.5.1+cpu",
+      "matplotlib": "3.9.4"
+    },
+    "device": "CPU",
+    "threads_per_training_job": 4,
+    "parallel_training_jobs": 3
+  }
+}
