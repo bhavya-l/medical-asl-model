@@ -61,7 +61,7 @@ final evaluation. To score training predictions for diagnosis, pass
 - `summary.json`: accuracy, macro-F1, run metadata, and supplied settings.
 - `per_sign.csv`: support (true clip count), predicted count, precision, recall, and F1 for every sign in the selected mapping.
 - `confusion_matrix.csv`: counts, with true signs as rows and predicted signs as columns, always in label-ID order.
-- `confusion_long.csv`: all 2,500 sign pairs with counts and fractions within each true sign.
+- `confusion_long.csv`: one row per true and predicted sign pair, with its count and fraction within the true sign. The evaluator saves both confusion-matrix formats together.
 - `predictions.csv`: checked predictions with readable sign names and signer IDs.
 - `errors.csv`: only incorrect predictions, for inspecting particular clips.
 - `common_errors.csv`: mistaken sign pairs ranked by count, with within-sign fractions.
@@ -84,8 +84,9 @@ python evaluations/compare.py \
 
 This writes `comparison.csv` (one row per run) and `per_sign_comparison.csv` (one row
 per run and sign). Comparisons require the same sample IDs, true labels,
-split, label order, and scoring rules. Each run needs a unique ID. The summaries
-record the training and evaluation conditions separately.
+split, label order, and scoring rules. The comparison reads the clip IDs and
+true labels directly from each summary's `predictions.csv`. Each run needs a
+unique ID. The summaries record the training and evaluation conditions separately.
 
 For the landmark-masking comparison, use the same fitted models and clips.
 Mask one group (left hand, right hand, or face) across every frame after
@@ -93,3 +94,10 @@ shoulder normalization. Zero that group's coordinates and clear its landmark,
 group, and detection masks before building features. Keep the original clip IDs,
 frame times, and labels. Report the clean score minus the masked score in
 percentage points.
+
+The [comparison report](../runs/RESULTS.md) records the full 50-sign run.
+The shared tables cover all seven fitted models under the four input conditions
+on [validation](../runs/evaluation/val/comparison/comparison.csv) and
+[test](../runs/evaluation/test/comparison/comparison.csv). The
+[test masking plot](../runs/plots/test-robustness.png) shows the change from
+original inputs for each model. The report links to per-seed and per-sign scores.

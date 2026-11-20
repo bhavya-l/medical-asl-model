@@ -5,11 +5,14 @@ __pycache__/
 /cache/
 /runtime/
 /tmp/
+/runs/temp/
 
 *.mp4
 *.npz
 *.pt
 *.joblib
+!/runs/models/**/*.pt
+!/runs/models/**/*.joblib
 *.tmp
 *.partial
 

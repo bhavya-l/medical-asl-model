@@ -74,7 +74,7 @@ def main():
     print(json.dumps({"X_shape": list(X.shape), "y_shape": list(y.shape),
                       "training_accuracy": training_accuracy,
                       "evaluation": report["evaluation"],
-                      "model_saved_to": str(model_path.resolve())}, indent=2))
+                      "model_saved_to": model_path.as_posix()}, indent=2))
     print("Training check only: this does not measure accuracy on unseen clips.")
 
 

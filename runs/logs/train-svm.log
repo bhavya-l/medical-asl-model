@@ -1,0 +1,13 @@
+{
+  "X_shape": [
+    739,
+    2548
+  ],
+  "y_shape": [
+    739
+  ],
+  "training_accuracy": 0.9025710419485792,
+  "evaluation": "training_only_setup_check",
+  "model_saved_to": "runs/models/svm/model.joblib"
+}
+Training check only: this does not measure accuracy on unseen clips.

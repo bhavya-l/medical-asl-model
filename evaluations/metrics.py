@@ -1,6 +1,4 @@
 """Score clip predictions using the study's vocabulary."""
-import hashlib
-import json
 from pathlib import Path
 
 from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_fscore_support
@@ -89,12 +87,9 @@ def score_predictions(rows):
 def save_evaluation(rows, output, metadata):
     """Save metrics and plotting tables; refuse to overwrite an existing run."""
     metrics, per_class, matrix = score_predictions(rows)
-    cohort = sorted((r["sample_id"], r["true_label_id"]) for r in rows)
     summary = {
         **metadata, **metrics, "label_order": SIGN_NAMES,
-        "cohort_sha256": hashlib.sha256(json.dumps(cohort).encode()).hexdigest(),
         "evaluation": "training_only_setup_check" if metadata["split"] == "train" else "evaluation_split",
-        "note": "Split membership is checked; model training provenance must be verified by the experiment owner.",
     }
     output = Path(output)
     if output.exists() and any(output.iterdir()):
@@ -127,16 +122,25 @@ def save_evaluation(rows, output, metadata):
     return summary
 
 
-def compare_summaries(summaries):
+def compare_summaries(summaries, predictions):
     """Combine only runs scored on the same clips, labels, and metric policy."""
-    if len(summaries) < 2:
-        raise ValueError("Provide at least two evaluation summaries to compare.")
+    if len(summaries) < 2 or len(predictions) != len(summaries):
+        raise ValueError("Provide at least two summaries with their saved predictions.")
     first = summaries[0]
-    comparable = ["split", "cohort_sha256", "label_order", "macro_f1_policy", "samples", "evaluation"]
+    comparable = ["split", "label_order", "macro_f1_policy", "samples", "evaluation"]
     if any(any(s[key] != first[key] for key in comparable) for s in summaries[1:]):
         raise ValueError("Runs use different clips, splits, label orders, or scoring policies; they cannot be compared directly.")
     if len({s["run_id"] for s in summaries}) != len(summaries):
         raise ValueError("Run IDs must be unique.")
+    expected = None
+    for summary, rows in zip(summaries, predictions):
+        clips = {row["sample_id"]: int(row["true_label_id"]) for row in rows}
+        if len(clips) != len(rows) or len(clips) != summary["samples"]:
+            raise ValueError(f"Prediction count or clip IDs are invalid for {summary['run_id']}.")
+        if expected is None:
+            expected = clips
+        elif clips != expected:
+            raise ValueError("Runs use different clips or true labels and cannot be compared directly.")
     columns = ["run_id", "model", "feature_set", "training_condition", "evaluation_condition",
-               "split", "evaluation", "samples", "accuracy", "macro_f1", "cohort_sha256"]
+               "split", "evaluation", "samples", "accuracy", "macro_f1"]
     return [{key: s[key] for key in columns} for s in summaries]
