@@ -46,24 +46,28 @@ We train on `train`, use `val` to check model settings, and score `test` after t
 
 ### Official test results
 
-The comparison used 608 held-out clips. TCN scores are means across three matched seeds. The last column shows the effect of adding group dropout in percentage points.
+The comparison used 608 held-out clips. TCN scores are means across three matched seeds. The four TCN versions differ only in training augmentation: none, group dropout, speed changes, or both.
 
-| Input | Metric | SVM | TCN baseline | TCN + group dropout | TCN change (pp) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Original landmarks | Accuracy | 29.44% | 74.84% | 73.14% | -1.70 |
-| Original landmarks | Macro-F1 | 29.38% | 74.44% | 73.01% | -1.42 |
-| Left hand hidden | Accuracy | 14.47% | 32.57% | 58.66% | +26.10 |
-| Left hand hidden | Macro-F1 | 11.30% | 30.29% | 60.93% | +30.64 |
-| Right hand hidden | Accuracy | 12.17% | 17.16% | 44.41% | +27.25 |
-| Right hand hidden | Macro-F1 | 10.30% | 16.19% | 43.39% | +27.20 |
-| Face hidden | Accuracy | 2.80% | 12.12% | 73.52% | +61.40 |
-| Face hidden | Macro-F1 | 0.11% | 6.65% | 73.28% | +66.63 |
+| Input | Metric | SVM | TCN baseline | TCN + group dropout | TCN + speed | TCN + both |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Original landmarks | Accuracy | 29.44% | 74.84% | 73.14% | 73.14% | 72.75% |
+| Original landmarks | Macro-F1 | 29.38% | 74.44% | 73.01% | 72.63% | 72.49% |
+| Left hand hidden | Accuracy | 14.47% | 32.57% | 58.66% | 34.43% | 56.91% |
+| Left hand hidden | Macro-F1 | 11.30% | 30.29% | 60.93% | 33.22% | 58.81% |
+| Right hand hidden | Accuracy | 12.17% | 17.16% | 44.41% | 17.11% | 43.37% |
+| Right hand hidden | Macro-F1 | 10.30% | 16.19% | 43.39% | 17.81% | 41.60% |
+| Face hidden | Accuracy | 2.80% | 12.12% | 73.52% | 11.40% | 74.18% |
+| Face hidden | Macro-F1 | 0.11% | 6.65% | 73.28% | 6.54% | 73.57% |
+| Played at 0.75x speed | Accuracy | 28.29% | 73.79% | 71.98% | 72.26% | 72.92% |
+| Played at 0.75x speed | Macro-F1 | 27.80% | 73.22% | 71.63% | 71.58% | 72.39% |
+| Played at 1.33x speed | Accuracy | 28.62% | 73.08% | 71.38% | 70.34% | 70.72% |
+| Played at 1.33x speed | Macro-F1 | 28.76% | 72.95% | 71.55% | 69.78% | 70.22% |
 
-Group dropout improved both metrics under all three masks for every seed. When both models were tested without deliberately hiding landmarks, group dropout reduced both scores.
+Group dropout improved both metrics under all three masks for every seed, at a cost of about 1.5 points on the original landmarks. Speed augmentation did not help. The baseline TCN already lost only 1 to 2 points when clips played 25% slower or 33% faster, and the speed-trained versions scored slightly lower than the baseline on the original and speed-changed clips. Combining both augmentations performed about the same as group dropout alone. The test speeds sit at the edges of the training speed range, so this comparison favours the speed-trained versions.
 
-The [run report](runs/RESULTS.md) links to the logs, validation scores, and reproduction commands. See the [test performance plot](runs/plots/test-performance.png), [masking drops plot](runs/plots/test-robustness.png), and [per-seed test scores](runs/evaluation/test/per-seed.csv).
+The [run report](runs/RESULTS.md) links to the logs, validation scores, and reproduction commands. See the [test performance plot](runs/plots/test-performance.png), [masking and speed drops plot](runs/plots/test-robustness.png), and [per-seed test scores](runs/evaluation/test/per-seed.csv).
 
-All seven trained models are bundled in [runs/models/](runs/models/). This command uses a saved TCN to predict the validation split.
+All 13 trained models are bundled in [runs/models/](runs/models/). This command uses a saved TCN to predict the validation split.
 
 ~~~text
 python tcn/predict_temporal.py runs/models/tcn-group-dropout-s0.pt --split val --out outputs/tcn/bundled_val_predictions.csv
@@ -90,3 +94,21 @@ python tcn/train_temporal.py --dropout 0.2 --group-dropout 0.2 --epochs 150 --se
 ~~~
 
 Repeat both commands with seeds `1` and `2`, using separate checkpoint paths. The comparison used the same feature preset and training settings for both versions, with the group-dropout probability fixed at `0.2` for the second. Score validation before testing the final checkpoints. Use the same official test clips and masking conditions for both versions. See the [evaluation guide](evaluations/README.md) and the commands in the [run report](runs/RESULTS.md).
+
+### Speed augmentation and the four TCN training conditions
+
+Signers sign at different speeds. With `--speed-range LOW HIGH`, each training clip has a `--speed-prob` chance (default 0.5) per epoch of playing at a random speed between `LOW` and `HIGH`, drawn log-uniformly. The clip is resampled at its original frame interval, so a faster sign has fewer frames. Coordinates are interpolated only between usable points, so missing landmarks are never invented. The settings were fixed before training at 0.75x to 1.33x.
+
+~~~text
+python tcn/train_temporal.py --group-dropout 0 --speed-range 0.75 1.33 --seed 0 --save outputs/tcn/speed-s0.pt
+python tcn/train_temporal.py --group-dropout 0.2 --speed-range 0.75 1.33 --seed 0 --save outputs/tcn/combined-s0.pt
+~~~
+
+The run pipeline covers all four conditions from the project plan: plain, group dropout, speed, and both. Evaluation adds two speed conditions, with every test clip played at 0.75x and 1.33x speed. `train` only trains models missing from `runs/models/`, and `--replace` moves earlier scores to `runs/archive/` before scoring again.
+
+~~~text
+python -B runs/reproduce.py train
+python -B runs/reproduce.py --replace val
+python -B runs/reproduce.py --replace test
+python -B runs/reproduce.py --replace report
+~~~
