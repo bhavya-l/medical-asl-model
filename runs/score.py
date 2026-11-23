@@ -11,11 +11,12 @@ from asl_pipeline.common import read_csv, write_csv
 from asl_pipeline.config import GROUPS
 from asl_pipeline.loader import Example, LandmarkDataset, svm_batch, validate_arrays
 from asl_pipeline.temporal_model import load_checkpoint, predict
+from asl_pipeline.timing import change_speed
 from asl_pipeline.vocabulary import LABELS
 from evaluations.metrics import save_evaluation, validate_predictions
 from runs.reproduce import (
-    CONDITIONS, HYPERPARAMETERS, LOGS, MASK_GROUPS, MODELS, PROBABILITIES, ROOT, RUN, SEEDS,
-    SPLIT_COUNTS, checkpoint_name, dataset_scope, read_json,
+    CONDITIONS, EVAL_SPEEDS, HYPERPARAMETERS, LOGS, MASK_GROUPS, MODELS, PROBABILITIES, ROOT, RUN, SEEDS,
+    SPEED_CONDITIONS, SPEED_PROB, SPEED_RANGE, SPLIT_COUNTS, TCN_FAMILIES, checkpoint_name, dataset_scope, read_json,
 )
 
 FAMILIES = ("svm", *PROBABILITIES)
@@ -65,6 +66,7 @@ def loaded_models(split_rows):
                     f"{name} training or validation IDs differ from the official split")
             require((info["seed"], info["epochs"], info["lr"], info["batch_size"]) == (seed, 150, 0.001, 8)
                     and info["group_dropout"] == probability and info["group_dropout_groups"] == list(MASK_GROUPS)
+                    and expected_speed(family) == (info.get("speed_range"), info.get("speed_prob", 0.0))
                     and checkpoint["hparams"] == HYPERPARAMETERS and checkpoint["landmarks"] == "hands_body_face"
                     and checkpoint["label_order"] == label_order, f"{name} settings differ from the comparison settings")
             settings = {key: value for key, value in info.items() if key not in ("train_ids", "eval_ids")}
@@ -74,9 +76,26 @@ def loaded_models(split_rows):
     return models
 
 
+def expected_speed(family):
+    """Speed settings a checkpoint must record. Models trained before speed
+    augmentation existed have no speed keys, which reads as (None, 0.0)."""
+    if TCN_FAMILIES[family]["speed"]:
+        return list(SPEED_RANGE), SPEED_PROB
+    return None, 0.0
+
+
 def masked_examples(examples, condition):
+    """Apply one evaluation condition: clean, a hidden landmark group, or a changed speed."""
     if condition == "clean":
         return examples
+    if condition in SPEED_CONDITIONS:
+        speed = EVAL_SPEEDS[SPEED_CONDITIONS.index(condition)]
+        changed = []
+        for example in examples:
+            inputs = change_speed(example.inputs, speed)
+            validate_arrays(inputs)
+            changed.append(Example(inputs, example.label, example.metadata))
+        return changed
     group, start, stop = MASK_SLICES[condition.removeprefix("masked_")]
     masked = []
     for example in examples:
@@ -110,14 +129,16 @@ def summarize(root, split, results):
                                       mean_percent=mean(values), sd_pp=stdev(values) if len(values) > 1 else "",
                                       mean_drop_from_clean_pp=mean(drops),
                                       drop_sd_pp=stdev(drops) if len(drops) > 1 else ""))
-    for condition in CONDITIONS:
-        for metric in METRICS:
-            deltas = [100 * (results["tcn-group-dropout", seed, condition][metric]
-                             - results["tcn-baseline", seed, condition][metric]) for seed in SEEDS]
-            paired.append(dict(split=split, condition=condition, metric=metric,
-                               seed_0_pp=deltas[0], seed_1_pp=deltas[1], seed_2_pp=deltas[2],
-                               mean_change_pp=mean(deltas), sd_pp=stdev(deltas),
-                               seeds_improved=sum(delta > 0 for delta in deltas)))
+    # Each augmented TCN against the baseline TCN with the same seed.
+    for family in (name for name in TCN_FAMILIES if name != "tcn-baseline"):
+        for condition in CONDITIONS:
+            for metric in METRICS:
+                deltas = [100 * (results[family, seed, condition][metric]
+                                 - results["tcn-baseline", seed, condition][metric]) for seed in SEEDS]
+                paired.append(dict(split=split, model=family, condition=condition, metric=metric,
+                                   seed_0_pp=deltas[0], seed_1_pp=deltas[1], seed_2_pp=deltas[2],
+                                   mean_change_pp=mean(deltas), sd_pp=stdev(deltas),
+                                   seeds_improved=sum(delta > 0 for delta in deltas)))
     write_csv(root / "aggregate.csv", aggregate)
     write_csv(root / "per-seed.csv", per_seed)
     write_csv(root / "paired-tcn.csv", paired)

@@ -1,4 +1,8 @@
 .DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
 /.venv/
 __pycache__/
 /outputs/
@@ -6,6 +10,9 @@ __pycache__/
 /runtime/
 /tmp/
 /runs/temp/
+# Earlier scores moved aside by `reproduce.py --replace`. They are already in
+# git history, so the archive stays local.
+/runs/archive/
 
 *.mp4
 *.npz

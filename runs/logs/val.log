@@ -5,6 +5,12 @@ val tcn-baseline-s2-clean acc=0.8158 macro-F1=0.8181
 val tcn-group-dropout-s0-clean acc=0.7895 macro-F1=0.7851
 val tcn-group-dropout-s1-clean acc=0.7842 macro-F1=0.7660
 val tcn-group-dropout-s2-clean acc=0.7789 macro-F1=0.7817
+val tcn-speed-s0-clean acc=0.8053 macro-F1=0.8011
+val tcn-speed-s1-clean acc=0.7789 macro-F1=0.7694
+val tcn-speed-s2-clean acc=0.8158 macro-F1=0.8073
+val tcn-combined-s0-clean acc=0.8053 macro-F1=0.7906
+val tcn-combined-s1-clean acc=0.7947 macro-F1=0.7864
+val tcn-combined-s2-clean acc=0.7211 macro-F1=0.7194
 val svm-masked_left_hand acc=0.1211 macro-F1=0.0851
 val tcn-baseline-s0-masked_left_hand acc=0.4474 macro-F1=0.4256
 val tcn-baseline-s1-masked_left_hand acc=0.3316 macro-F1=0.2765
@@ -12,6 +18,12 @@ val tcn-baseline-s2-masked_left_hand acc=0.3789 macro-F1=0.3382
 val tcn-group-dropout-s0-masked_left_hand acc=0.6474 macro-F1=0.6616
 val tcn-group-dropout-s1-masked_left_hand acc=0.6211 macro-F1=0.6281
 val tcn-group-dropout-s2-masked_left_hand acc=0.6263 macro-F1=0.6485
+val tcn-speed-s0-masked_left_hand acc=0.4105 macro-F1=0.3886
+val tcn-speed-s1-masked_left_hand acc=0.3474 macro-F1=0.2896
+val tcn-speed-s2-masked_left_hand acc=0.3579 macro-F1=0.3025
+val tcn-combined-s0-masked_left_hand acc=0.6789 macro-F1=0.6825
+val tcn-combined-s1-masked_left_hand acc=0.6474 macro-F1=0.6588
+val tcn-combined-s2-masked_left_hand acc=0.6158 macro-F1=0.6301
 val svm-masked_right_hand acc=0.1368 macro-F1=0.1104
 val tcn-baseline-s0-masked_right_hand acc=0.1526 macro-F1=0.1219
 val tcn-baseline-s1-masked_right_hand acc=0.1211 macro-F1=0.0974
@@ -19,6 +31,12 @@ val tcn-baseline-s2-masked_right_hand acc=0.2053 macro-F1=0.1775
 val tcn-group-dropout-s0-masked_right_hand acc=0.4947 macro-F1=0.4581
 val tcn-group-dropout-s1-masked_right_hand acc=0.4263 macro-F1=0.3849
 val tcn-group-dropout-s2-masked_right_hand acc=0.4947 macro-F1=0.4825
+val tcn-speed-s0-masked_right_hand acc=0.1526 macro-F1=0.1606
+val tcn-speed-s1-masked_right_hand acc=0.1105 macro-F1=0.0883
+val tcn-speed-s2-masked_right_hand acc=0.2000 macro-F1=0.1751
+val tcn-combined-s0-masked_right_hand acc=0.4737 macro-F1=0.4412
+val tcn-combined-s1-masked_right_hand acc=0.4737 macro-F1=0.4359
+val tcn-combined-s2-masked_right_hand acc=0.4263 macro-F1=0.3899
 val svm-masked_face acc=0.0211 macro-F1=0.0008
 val tcn-baseline-s0-masked_face acc=0.1316 macro-F1=0.0831
 val tcn-baseline-s1-masked_face acc=0.1105 macro-F1=0.0452
@@ -26,5 +44,37 @@ val tcn-baseline-s2-masked_face acc=0.0895 macro-F1=0.0402
 val tcn-group-dropout-s0-masked_face acc=0.8053 macro-F1=0.8097
 val tcn-group-dropout-s1-masked_face acc=0.8368 macro-F1=0.8382
 val tcn-group-dropout-s2-masked_face acc=0.8000 macro-F1=0.7975
-Compared 28 runs. Tables saved to runs/evaluation/val/comparison
+val tcn-speed-s0-masked_face acc=0.0842 macro-F1=0.0282
+val tcn-speed-s1-masked_face acc=0.1000 macro-F1=0.0576
+val tcn-speed-s2-masked_face acc=0.0684 macro-F1=0.0226
+val tcn-combined-s0-masked_face acc=0.8263 macro-F1=0.8131
+val tcn-combined-s1-masked_face acc=0.8368 macro-F1=0.8309
+val tcn-combined-s2-masked_face acc=0.8263 macro-F1=0.8172
+val svm-speed_0.75x acc=0.3105 macro-F1=0.2844
+val tcn-baseline-s0-speed_0.75x acc=0.8316 macro-F1=0.8279
+val tcn-baseline-s1-speed_0.75x acc=0.7684 macro-F1=0.7596
+val tcn-baseline-s2-speed_0.75x acc=0.8368 macro-F1=0.8350
+val tcn-group-dropout-s0-speed_0.75x acc=0.7737 macro-F1=0.7716
+val tcn-group-dropout-s1-speed_0.75x acc=0.7842 macro-F1=0.7701
+val tcn-group-dropout-s2-speed_0.75x acc=0.7632 macro-F1=0.7627
+val tcn-speed-s0-speed_0.75x acc=0.8053 macro-F1=0.7970
+val tcn-speed-s1-speed_0.75x acc=0.7789 macro-F1=0.7669
+val tcn-speed-s2-speed_0.75x acc=0.7947 macro-F1=0.7882
+val tcn-combined-s0-speed_0.75x acc=0.7947 macro-F1=0.7819
+val tcn-combined-s1-speed_0.75x acc=0.7947 macro-F1=0.7825
+val tcn-combined-s2-speed_0.75x acc=0.7368 macro-F1=0.7212
+val svm-speed_1.33x acc=0.3263 macro-F1=0.3002
+val tcn-baseline-s0-speed_1.33x acc=0.8158 macro-F1=0.8055
+val tcn-baseline-s1-speed_1.33x acc=0.7474 macro-F1=0.7341
+val tcn-baseline-s2-speed_1.33x acc=0.8053 macro-F1=0.8066
+val tcn-group-dropout-s0-speed_1.33x acc=0.7842 macro-F1=0.7808
+val tcn-group-dropout-s1-speed_1.33x acc=0.7842 macro-F1=0.7706
+val tcn-group-dropout-s2-speed_1.33x acc=0.7842 macro-F1=0.7791
+val tcn-speed-s0-speed_1.33x acc=0.8000 macro-F1=0.7911
+val tcn-speed-s1-speed_1.33x acc=0.7579 macro-F1=0.7416
+val tcn-speed-s2-speed_1.33x acc=0.8000 macro-F1=0.7907
+val tcn-combined-s0-speed_1.33x acc=0.7737 macro-F1=0.7536
+val tcn-combined-s1-speed_1.33x acc=0.7895 macro-F1=0.7798
+val tcn-combined-s2-speed_1.33x acc=0.7000 macro-F1=0.6987
+Compared 78 runs. Tables saved to runs/evaluation/val/comparison
 Check recorded training settings before attributing differences to a feature or robustness condition.

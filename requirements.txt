@@ -3,6 +3,7 @@ numpy==1.26.4
 scikit-learn==1.5.2
 joblib==1.4.2
 torch>=2.2
+matplotlib>=3.9
 
 # Landmark extraction
 mediapipe==0.10.21
