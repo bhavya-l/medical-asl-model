@@ -112,3 +112,18 @@ python -B runs/reproduce.py --replace val
 python -B runs/reproduce.py --replace test
 python -B runs/reproduce.py --replace report
 ~~~
+
+### Confidence and rejection
+
+The demo can suggest a sign for confirmation or ask the user to try again. It uses the TCN checkpoint with the highest validation macro-F1. We fit temperature scaling and choose the cutoff on the 190 validation clips. On the official test split, the calibrated model accepted 419 of 608 clips and got 90.93% of those suggestions right. It also gave a known-sign suggestion for 45 of 88 unfamiliar clips. See the [confidence results](runs/confidence/RESULTS.md) for the full comparison.
+
+The GUI loads the predictor once and passes the normalized landmark arrays (`Example.inputs`) for each clip.
+
+~~~python
+from asl_pipeline.confidence import ConfidencePredictor
+
+predictor = ConfidencePredictor()
+result = predictor.predict_clip(inputs)
+~~~
+
+The result contains `sign`, `confidence` (0 to 1), and `accepted`. Show the sign for confirmation when `accepted` is true. Otherwise, ask the user to try again. The [evaluation guide](evaluations/README.md#confidence-and-rejection) gives the commands to check or reproduce the results.

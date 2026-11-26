@@ -105,11 +105,8 @@ def load_checkpoint(path, map_location="cpu"):
 
 
 @torch.no_grad()
-def predict(model, channels, examples, batch_size=16):
-    """Score loader Examples. Return (N, model class count) probabilities.
-
-    Column k is the score for label_id k in the checkpoint's label order.
-    """
+def predict_logits(model, channels, examples, batch_size=16):
+    """Return raw class scores for each clip in the checkpoint's label order."""
     from .loader import temporal_batch, temporal_channels
     examples = list(examples)
     model.eval()
@@ -119,5 +116,11 @@ def predict(model, channels, examples, batch_size=16):
         batch = temporal_batch(examples[i:i + batch_size])
         x = torch.from_numpy(temporal_channels(batch)[:, channels, :])
         m = torch.from_numpy(batch["inputs"]["frame_mask"])
-        out.append(torch.softmax(model(x, m), dim=1).numpy())
+        out.append(model(x, m).numpy())
     return np.concatenate(out, axis=0)
+
+
+def predict(model, channels, examples, batch_size=16):
+    """Return the class probabilities for each clip in the checkpoint's label order."""
+    logits = predict_logits(model, channels, examples, batch_size)
+    return torch.softmax(torch.from_numpy(logits), dim=1).numpy()

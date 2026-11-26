@@ -101,3 +101,31 @@ on [validation](../runs/evaluation/val/comparison/comparison.csv) and
 [test](../runs/evaluation/test/comparison/comparison.csv). The
 [test masking plot](../runs/plots/test-robustness.png) shows the change from
 original inputs for each model. The report links to per-seed and per-sign scores.
+
+## Confidence and rejection
+
+The [confidence report](../runs/confidence/RESULTS.md) compares always predicting,
+rejecting with raw confidence, and rejecting with calibrated confidence. The two
+cutoffs target the same validation coverage. Coverage means the share of clips
+receiving a suggestion. Accuracy among accepted clips counts only those suggestions.
+
+To export confidence decisions from the saved checkpoint used in the report:
+
+```text
+python tcn/predict_temporal.py runs/models/tcn-baseline-s0.pt --split test --confidence-settings runs/confidence/settings.json
+```
+
+To reproduce the unfamiliar-sign check and fit the settings again, first make
+sure the official ASL Citizen split files are cached (`python run.py prepare`).
+The unfamiliar clips are downloaded and extracted into the ignored `outputs/`
+directory. Run these commands from the repository root.
+
+```text
+python evaluations/prepare_unfamiliar.py download
+python evaluations/prepare_unfamiliar.py extract
+python evaluations/evaluate_confidence.py --output outputs/confidence/reproduction
+```
+
+The eight unfamiliar signs are fixed in `prepare_unfamiliar.py`, with one clip
+per sign for each official test signer. Only the known-sign validation split is
+used to fit the temperature and cutoffs.
