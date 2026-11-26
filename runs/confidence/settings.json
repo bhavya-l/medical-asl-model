@@ -1,0 +1,8 @@
+{
+  "checkpoint": "runs/models/tcn-baseline-s0.pt",
+  "validation_macro_f1": 0.8308006438006437,
+  "target_validation_coverage": 0.8,
+  "temperature": 2.176767580447948,
+  "raw_threshold": 0.9203917093930574,
+  "threshold": 0.6244729585036667
+}
